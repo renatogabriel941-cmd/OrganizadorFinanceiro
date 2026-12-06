@@ -145,6 +145,15 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#00D4FF;fo
     <div class="box"><h3>Gastos por categoria</h3><div style="max-width:280px;margin:0 auto"><canvas id="grafico"></canvas></div><div id="legenda" class="legenda"></div><p id="semDados" style="color:#94A3B8;display:none">Adicione uma saída pra ver o gráfico.</p></div>
 
     <div class="box"><h3>Meta do mês</h3><p style="font-size:13px;color:#94A3B8">Quanto você quer gastar no máximo esse mês?</p><input id="inputMeta" type="number" placeholder="Ex: 2000" style="width:120px"><button onclick="salvarMeta()">Salvar meta</button><p id="textoMeta" style="margin-top:8px"></p><div style="background:#333;height:14px;border-radius:10px;overflow:hidden"><div id="barraMeta" style="height:100%;width:0%;background:#00D4FF;transition:.5s"></div></div><p id="alertaMeta" style="font-weight:700;margin-top:6px"></p></div>
+    <div class="box"><h3>📅 Calendário</h3>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<button onclick="mudarMes(-1)" style="width:40px">◀</button>
+<b id="tituloCalendario"></b>
+<button onclick="mudarMes(1)" style="width:40px">▶</button>
+</div>
+<div id="calendario" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px"></div>
+<div id="detalheDia" style="margin-top:10px;font-size:13px;color:#94A3B8">Clica num dia pra ver o que tem nele.</div>
+</div>
 
     <div class="box"><h3>Nova transação</h3><input id="desc" placeholder="Ex: iFood, Salário" oninput="autoCategorizar()"><input id="valor" type="number" placeholder="Valor - Ex: 85"><input id="dataLancamento" type="date"><select id="categoria"><option value="Alimentação">Alimentação</option><option value="Lazer">Lazer</option><option value="Mercado">Mercado</option><option value="Transporte">Transporte</option><option value="Moradia">Moradia</option><option value="Saúde">Saúde</option><option value="Educação">Educação</option><option value="Investimento">Investimento</option><option value="Fundo de Emergência">Fundo de Emergência</option><option value="Porquinho">Porquinho</option><option value="Outros">Outros</option></select><select id="tipo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select>
       <select id="forma-pag" onchange="mostrarParcelas()" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:8px">
@@ -304,7 +313,12 @@ async function perguntar(){
 }
 function abrirIA(){const b=el("boxIA");b.style.display=(b.style.display==='none'||b.style.display==='')?'block':'none'}
 
-let meuGrafico=null;const CORES=["#00D4FF","#3B82F6","#F59E0B","#EF4444","#A855F7","#EC4899","#14B8A6","#F97316"];
+let meuGrafico=null;const CORES=["#00D4FF","#3B82F6","#F59E0B","#EF4444","#A855F7","#EC4899","#14B8A6","#F97316","#22C55E","#EAB308","#06B6D4","#F43F5E","#8B5CF6","#10B981","#F97316","#64748B"];
+// Cor fixa por categoria pra não ficar mudando
+function corCategoria(cat){
+  const mapa={"Alimentação":"#F59E0B","Lazer":"#EC4899","Mercado":"#22C55E","Transporte":"#3B82F6","Moradia":"#00D4FF","Saúde":"#EF4444","Educação":"#A855F7","Investimento":"#10B981","Fundo de Emergência":"#EAB308","Porquinho":"#F97316","Cartão de Crédito":"#8B5CF6","Outros":"#64748B"};
+  return mapa[cat] || CORES[cat.length % CORES.length];
+}
 function atualizarGrafico(){
   let porCat={};for(let t of transacoes){if(t.tipo==="saida"){porCat[t.categoria]=(porCat[t.categoria]||0)+(Number(t.valor)||0)}}
   let labels=Object.keys(porCat);let valores=Object.values(porCat);
@@ -313,10 +327,8 @@ function atualizarGrafico(){
   if(meuGrafico){meuGrafico.destroy();meuGrafico=null}
   const leg=el("legenda");if(leg)leg.innerHTML="";
   if(!canvas||labels.length===0)return;
-  meuGrafico=new Chart(canvas,{type:"doughnut",data:{labels:labels,datasets:[{data:valores,backgroundColor:CORES,borderWidth:0}]},options:{plugins:{legend:{display:false}},cutout:"65%"}});
-  let total=valores.reduce((a,b)=>a+b,0);let html="";
-  for(let i=0;i<labels.length;i++){let pct=total>0?((valores[i]/total)*100).toFixed(0):0;html+='<span><i class="bolinha" style="background:'+CORES[i%CORES.length]+'"></i>'+labels[i]+' - R$ '+Number(valores[i]).toFixed(0)+' ('+pct+'%)</span>'}
-  if(leg)leg.innerHTML=html;verificarAlerta();
+meuGrafico=new Chart(canvas,{type:"doughnut",data:{labels:labels,datasets:[{data:valores,backgroundColor:labels.map(l=>corCategoria(l)),borderWidth:0}]},options:{plugins:{legend:{display:false}},cutout:"65%"}});  let total=valores.reduce((a,b)=>a+b,0);let html="";
+for(let i=0;i<labels.length;i++){let pct=total>0?((valores[i]/total)*100).toFixed(0):0;html+='<span><i class="bolinha" style="background:'+corCategoria(labels[i])+'"></i>'+labels[i]+' - R$ '+Number(valores[i]).toFixed(0)+' ('+pct+'%)</span>'}  if(leg)leg.innerHTML=html;verificarAlerta();
 }
 function render(){
 let e=0,s=0,g=0;for(let t of transacoes){if(t.tipo=="entrada")e+=Number(t.valor)||0;else if(t.tipo=="guardado")g+=Number(t.valor)||0;else s+=Number(t.valor)||0}
@@ -325,7 +337,7 @@ let e=0,s=0,g=0;for(let t of transacoes){if(t.tipo=="entrada")e+=Number(t.valor)
   let html="";let qtd=0,totalFiltro=0;
 for(let idx=transacoes.length-1;idx>=0;idx--){let t=transacoes[idx];if(tipo!=="todos"&&t.tipo!==tipo)continue;if(busca&&!normalizar(t.desc).includes(busca)&&!normalizar(t.categoria).includes(busca))continue;if(mes!=="todos"&&!(t.data||"").startsWith(mes))continue;qtd++;totalFiltro+= t.tipo==='guardado' ? -(Number(t.valor)||0) : t.tipo==='saida' && tipo==='todos' ? -(Number(t.valor)||0) : (Number(t.valor)||0);let dataMostra=t.data?" • "+t.data.split("-").reverse().join("/"):"";html+='<div class="item"><span>'+String(t.desc).replace(/</g,"&lt;")+'<br><small style="color:#94A3B8">'+String(t.categoria).replace(/</g,"&lt;")+dataMostra+'</small></span><div style="text-align:right"><b style="color:'+(t.tipo==='guardado'?'#3B82F6':t.tipo==='entrada'?'#22C55E':'#EF4444')+'">'+(t.tipo==='guardado'||t.tipo==='entrada'?'+':'-')+' R$ '+Math.abs(Number(t.valor)).toFixed(2)+'</b><br><button onclick="editar('+idx+')" style="width:auto;padding:4px 8px;font-size:12px;margin-top:6px;background:#3B82F6;color:#fff">Editar</button> <button onclick="excluir('+idx+')" style="width:auto;padding:4px 8px;font-size:12px;margin-top:6px;background:#EF4444;color:#fff">X</button></div></div>'}
   setHTML("lista",html);setText("totalFiltrado",qtd+" resultado(s) • Total: R$ "+totalFiltro.toFixed(2));
-  atualizarGrafico();verificarAlerta();atualizarMeta();preverSaldo();
+  atualizarGrafico();verificarAlerta();atualizarMeta();preverSaldo();desenharCalendario();
 }
 function salvarMeta(){let v=Number(el("inputMeta").value);if(!v)return;localStorage.setItem("metaMes",v);atualizarMeta()}
 function atualizarMeta(){
@@ -427,7 +439,8 @@ function salvarERenderizar(salvarNuvem=true){
   let lista=el('lista-cofrinhos');if(!lista)return;lista.innerHTML='';
   meusCofrinhos.forEach((c,i)=>{
     let pct=Math.min((c.valor/c.meta)*100,100);
-    lista.innerHTML+=`<div style="background:#111;padding:15px;border-radius:12px;margin-bottom:12px;border:1px solid #222"><div style="display:flex;justify-content:space-between"><b>${c.emoji} ${c.nome}</b><span style="color:#FF4D6D;cursor:pointer" onclick="excluirCofrinho(${i})">X</span></div><div style="font-size:13px;margin:5px 0">R$ ${c.valor.toFixed(2)} de R$ ${c.meta.toFixed(2)} - ${pct.toFixed(0)}%</div><div style="background:#333;height:10px;border-radius:10px;margin:8px 0"><div style="background:#00D4FF;height:10px;width:${pct}%;border-radius:10px"></div></div><div style="display:flex;gap:8px"><button onclick="adicionarValor(${i})" style="flex:1">+ Guardar</button><button onclick="tirarValor(${i})" style="flex:1;background:#333;color:#fff">- Resgatar</button></div></div>`;
+    lista.innerHTML+=`<div style="background:#111;padding:15px;border-radius:12px;margin-bottom:12px;border:1px solid #222"><div style="display:flex;justify-content:space-between"><b>${c.emoji} ${c.nome}</b><span style="color:#FF4D6D;cursor:pointer" onclick="excluirCofrinho(${i})">X</span></div><div style="font-size:13px;margin:5px 0">R$ ${c.valor.toFixed(2)} de R$ ${c.meta.toFixed(2)} - ${pct.toFixed(0)}%</div><div style="background:#333;height:14px;border-radius:10px;margin:8px 0;overflow:hidden"><div style="background:${pct>=100?'#22C55E':pct>=70?'#F59E0B':'#00D4FF'};height:100%;width:${pct}%;border-radius:10px;transition:.5s"></div></div>
+<div style="font-size:12px;color:#94A3B8">Falta R$ ${(c.meta - c.valor).toFixed(2)} pra bater a meta ${pct>=100?'🎉 Meta batida!':''}</div><div style="display:flex;gap:8px"><button onclick="adicionarValor(${i})" style="flex:1">+ Guardar</button><button onclick="tirarValor(${i})" style="flex:1;background:#333;color:#fff">- Resgatar</button></div></div>`;
   });
 }
 // --- CONTAS FIXAS ---
@@ -471,7 +484,7 @@ function pagarFixa(id){
   localStorage.setItem('fixas', JSON.stringify(fixas));
   f.pagoMes = mesAtual;
   localStorage.setItem('fixas', JSON.stringify(fixas));
-  renderFixas(); salvar();
+  renderFixas(); salvar();desenharCalendario();
   alert('Pago! Já foi pro extrato.');
 }
 
@@ -481,7 +494,55 @@ function excluirFixa(id){
   renderFixas();
 }
 renderFixas();
+let mesCal = new Date().getMonth(), anoCal = new Date().getFullYear();
+function mudarMes(d){ mesCal+=d; if(mesCal<0){mesCal=11;anoCal--} if(mesCal>11){mesCal=0;anoCal++} desenharCalendario(); }
+function desenharCalendario(){
+  const nomes=["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  setText("tituloCalendario", nomes[mesCal]+" "+anoCal);
+  const cal = el("calendario"); if(!cal) return;
+  cal.innerHTML = ["D","S","T","Q","Q","S","S"].map(d=>`<div style="color:#94A3B8;font-weight:700">${d}</div>`).join("");
+  const primeiro = new Date(anoCal, mesCal, 1).getDay();
+  const dias = new Date(anoCal, mesCal+1, 0).getDate();
+  for(let i=0;i<primeiro;i++) cal.innerHTML += `<div></div>`;
+  const hoje = new Date();
+  const mesChave = (mesCal+1)+"/"+anoCal;
+  const listaFixas = (typeof fixas !== 'undefined' ? fixas : []) || [];
+  for(let dia=1;dia<=dias;dia++){
+    const chave = anoCal+"-"+String(mesCal+1).padStart(2,"0")+"-"+String(dia).padStart(2,"0");
+    const doDia = transacoes.filter(t=>t.data===chave);
+    const fixasDoDia = listaFixas.filter(f=>Number(f.dia)===dia);
+    const fixasPagas = fixasDoDia.filter(f=>f.pagoMes===mesChave);
+    const fixasPendentes = fixasDoDia.filter(f=>f.pagoMes!==mesChave);
+    // SÓ CONTA O QUE FALTA PAGAR
+// Transação normal = tudo que NÃO é pagamento de fixa (a fixa já é contada em fixasPendentes)
+const doDiaNormais = doDia.filter(t=>t.tipo==="saida" && !String(t.desc||"").includes("(Conta Fixa)"));
+const totalPendente = doDiaNormais.reduce((s,t)=>s+Number(t.valor||0),0) + fixasPendentes.reduce((s,f)=>s+Number(f.valor||0),0);
+    const temAlgo = doDia.length || fixasDoDia.length;
+    const todasPagas = fixasDoDia.length>0 && fixasPendentes.length===0 && doDiaNormais.length===0;
+    const parcialmentePago = fixasDoDia.length>0 && fixasPagas.length>0 && fixasPendentes.length>0;
+    const ehHoje = dia===hoje.getDate() && mesCal===hoje.getMonth() && anoCal===hoje.getFullYear();
+    let bg='transparent', borda='#222', corTexto='#fff', etiqueta='';
+    if(todasPagas){ bg='#16A34A'; borda='#16A34A'; etiqueta='<div style="font-size:9px;color:#D1FAE5">✅ Pago</div>'; }
+    else if(parcialmentePago){ bg='#1A1A1A'; borda='#F59E0B'; etiqueta='<div style="font-size:9px;color:#F59E0B">R$ '+totalPendente.toFixed(0)+' falta</div>'; }
+    else if(temAlgo){ bg = ehHoje ? '#00D4FF' : '#1A1A1A'; borda='#00D4FF'; corTexto = ehHoje ? '#000' : '#fff'; etiqueta='<div style="font-size:9px;color:'+(ehHoje?'#000':'#FF4D6D')+'">R$ '+totalPendente.toFixed(0)+'</div>'; }
+    else if(ehHoje){ bg='#00D4FF'; corTexto='#000'; }
+    cal.innerHTML += `<div onclick="mostrarDia('${chave}')" style="padding:8px 2px;border-radius:10px;cursor:pointer;background:${bg};color:${corTexto};border:1px solid ${borda}">${dia}${etiqueta}</div>`;
+  }
+}
+function mostrarDia(data){
+  const doDia = transacoes.filter(t=>t.data===data);
+  const diaNum = Number(data.split("-")[2]);
+  const mesChave = Number(data.split("-")[1])+"/"+Number(data.split("-")[0]);
+  const listaFixas = (typeof fixas !== 'undefined' ? fixas : []) || [];
+  const fixasDoDia = listaFixas.filter(f=>Number(f.dia)===diaNum);
+  if(!doDia.length && !fixasDoDia.length){ setHTML("detalheDia","Dia "+data.split("-").reverse().join("/")+" - Nada aqui 🎉"); return; }
+  let html = "<b style='color:#fff'>"+data.split("-").reverse().join("/")+"</b><br>";
+  html += doDia.map(t=>`${t.desc} - R$ ${Number(t.valor).toFixed(2)} (${t.categoria})`).join("<br>");
+  if(fixasDoDia.length) html += "<br><b style='color:#F59E0B'>📌 Contas Fixas:</b><br>" + fixasDoDia.map(f=>`${f.pagoMes===mesChave?'✅ Pago':'⏳ A pagar'} - ${f.nome||f.desc} - R$ ${Number(f.valor).toFixed(2)} (venc. dia ${f.dia})`).join("<br>");
+  setHTML("detalheDia", html);
+}
 salvarERenderizar(false);
+desenharCalendario();
 </script>
 </body>
 </html>
