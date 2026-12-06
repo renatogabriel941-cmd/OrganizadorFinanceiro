@@ -138,7 +138,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#00D4FF;fo
 
     <div class="box"><h3>Meta do mês</h3><p style="font-size:13px;color:#94A3B8">Quanto você quer gastar no máximo esse mês?</p><input id="inputMeta" type="number" placeholder="Ex: 2000" style="width:120px"><button onclick="salvarMeta()">Salvar meta</button><p id="textoMeta" style="margin-top:8px"></p><div style="background:#333;height:14px;border-radius:10px;overflow:hidden"><div id="barraMeta" style="height:100%;width:0%;background:#00D4FF;transition:.5s"></div></div><p id="alertaMeta" style="font-weight:700;margin-top:6px"></p></div>
 
-    <div class="box"><h3>Nova transação</h3><input id="desc" placeholder="Ex: iFood, Salário" oninput="autoCategorizar()"><input id="valor" type="number" placeholder="Valor - Ex: 85"><select id="categoria"><option value="Alimentação">Alimentação</option><option value="Lazer">Lazer</option><option value="Mercado">Mercado</option><option value="Transporte">Transporte</option><option value="Moradia">Moradia</option><option value="Saúde">Saúde</option><option value="Educação">Educação</option><option value="Investimento">Investimento</option><option value="Fundo de Emergência">Fundo de Emergência</option><option value="Porquinho">Porquinho</option><option value="Outros">Outros</option></select><select id="tipo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select>
+    <div class="box"><h3>Nova transação</h3><input id="desc" placeholder="Ex: iFood, Salário" oninput="autoCategorizar()"><input id="valor" type="number" placeholder="Valor - Ex: 85"><input id="dataLancamento" type="date"><select id="categoria"><option value="Alimentação">Alimentação</option><option value="Lazer">Lazer</option><option value="Mercado">Mercado</option><option value="Transporte">Transporte</option><option value="Moradia">Moradia</option><option value="Saúde">Saúde</option><option value="Educação">Educação</option><option value="Investimento">Investimento</option><option value="Fundo de Emergência">Fundo de Emergência</option><option value="Porquinho">Porquinho</option><option value="Outros">Outros</option></select><select id="tipo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select>
       <select id="forma-pag" onchange="mostrarParcelas()" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:8px">
   <option value="pix">💳 Pix / Dinheiro</option>
   <option value="debito">💳 Débito</option>
@@ -165,7 +165,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#00D4FF;fo
       <input id="busca" placeholder="Buscar por descrição ou categoria..." oninput="render()">
       <div style="display:flex;gap:8px;margin:6px 0">
         <select id="filtroMes" onchange="render()" style="flex:1"><option value="todos">Todos os meses</option><option value="2026-11">Novembro 2026</option><option value="2026-12">Dezembro 2026</option><option value="2027-01">Janeiro 2027</option></select>
-        <select id="filtroTipo" onchange="render()" style="flex:1"><option value="todos">Todos</option><option value="entrada">Entradas</option><option value="saida">Saídas</option></select>
+        <select id="filtroTipo" onchange="render()" style="flex:1"><option value="todos">Todos</option><option value="entrada">Entradas</option><option value="saida">Saídas</option><option value="guardado">Guardados</option></select>
       </div>
       <p id="totalFiltrado" style="font-size:13px;color:#94A3B8"></p>
       <div id="lista"></div>
@@ -249,8 +249,10 @@ function sair(){auth.signOut()}
 function salvar(){if(!uidAtual)return;db.collection("usuarios").doc(uidAtual).set({lista:transacoes,cofrinhos:meusCofrinhos});render()}
 function adicionar(){
   const desc=el("desc")?.value||"";const valor=parseFloat(el("valor")?.value||"");const categoria=el("categoria")?.value||"";const tipo=el("tipo")?.value||"saida";if(!desc||!valor||!categoria){alert("Preencha tudo!");return}
-let hoje=new Date();let dataHoje=hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0")+"-"+String(hoje.getDate()).padStart(2,"0");
-let forma=el("forma-pag")?.value||"pix";
+let dataEscolhida = el("dataLancamento")?.value;
+let hoje=new Date();
+let dataHoje = dataEscolhida || hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0")+"-"+String(hoje.getDate()).padStart(2,"0");
+  let forma=el("forma-pag")?.value||"pix";
 let numParcelas=forma==="credito"?parseInt(el("parcelas")?.value||1):1;
 let valorParcela=valor/numParcelas;
 let dataBase=new Date(dataHoje+"T12:00:00");
@@ -263,7 +265,7 @@ for(let i=0;i<numParcelas;i++){
   let nomes=mapa[categoria]||[categoria];
   let cof=meusCofrinhos.find(c=>nomes.includes(c.nome));
   if(cof){if(tipo==='saida')cof.valor=(Number(cof.valor)||0)+valor;else cof.valor=(Number(cof.valor)||0)-valor}
-  if(el("desc"))el("desc").value="";if(el("valor"))el("valor").value="";
+if(el("desc"))el("desc").value="";if(el("valor"))el("valor").value="";if(el("dataLancamento"))el("dataLancamento").value="";
   salvar();salvarERenderizar(false);atualizarGrafico();
 }
 function limpar(){if(confirm("Apagar tudo?")){transacoes=[];salvar()}}
@@ -308,11 +310,11 @@ function atualizarGrafico(){
   if(leg)leg.innerHTML=html;verificarAlerta();
 }
 function render(){
-  let e=0,s=0;for(let t of transacoes){if(t.tipo==="entrada")e+=Number(t.valor)||0;else s+=Number(t.valor)||0}
-  setText("saldo","R$ "+(e-s).toFixed(2));setText("entradas","R$ "+e.toFixed(2));setText("saidas","R$ "+s.toFixed(2));
+let e=0,s=0,g=0;for(let t of transacoes){if(t.tipo=="entrada")e+=Number(t.valor)||0;else if(t.tipo=="guardado")g+=Number(t.valor)||0;else s+=Number(t.valor)||0}
+  setText("saldo","R$ "+(e-s-g).toFixed(2));setText("entradas","R$ "+e.toFixed(2));setText("saidas","R$ "+s.toFixed(2));
   let busca=normalizar(el("busca")?.value||"");let mes=el("filtroMes")?.value||"todos";let tipo=el("filtroTipo")?.value||"todos";
   let html="";let qtd=0,totalFiltro=0;
-  for(let idx=transacoes.length-1;idx>=0;idx--){let t=transacoes[idx];if(tipo!=="todos"&&t.tipo!==tipo)continue;if(busca&&!normalizar(t.desc).includes(busca)&&!normalizar(t.categoria).includes(busca))continue;if(mes!=="todos"&&!(t.data||"").startsWith(mes))continue;qtd++;totalFiltro+=Number(t.valor)||0;let dataMostra=t.data?" • "+t.data.split("-").reverse().join("/"):"";html+='<div class="item"><span>'+String(t.desc).replace(/</g,"&lt;")+'<br><small style="color:#94A3B8">'+String(t.categoria).replace(/</g,"&lt;")+dataMostra+'</small></span><div style="text-align:right"><b class="'+(t.tipo==='entrada'?'entrada':'saida')+'">'+(t.tipo==='entrada'?'+':'-')+' R$ '+Math.abs(Number(t.valor)).toFixed(2)+'</b><br><button onclick="editar('+idx+')" style="width:auto;padding:4px 8px;font-size:12px;margin-top:6px;background:#3B82F6;color:#fff">Editar</button> <button onclick="excluir('+idx+')" style="width:auto;padding:4px 8px;font-size:12px;margin-top:6px;background:#EF4444;color:#fff">X</button></div></div>'}
+for(let idx=transacoes.length-1;idx>=0;idx--){let t=transacoes[idx];if(tipo!=="todos"&&t.tipo!==tipo)continue;if(busca&&!normalizar(t.desc).includes(busca)&&!normalizar(t.categoria).includes(busca))continue;if(mes!=="todos"&&!(t.data||"").startsWith(mes))continue;qtd++;totalFiltro+= t.tipo==='guardado' ? -(Number(t.valor)||0) : t.tipo==='saida' && tipo==='todos' ? -(Number(t.valor)||0) : (Number(t.valor)||0);let dataMostra=t.data?" • "+t.data.split("-").reverse().join("/"):"";html+='<div class="item"><span>'+String(t.desc).replace(/</g,"&lt;")+'<br><small style="color:#94A3B8">'+String(t.categoria).replace(/</g,"&lt;")+dataMostra+'</small></span><div style="text-align:right"><b style="color:'+(t.tipo==='guardado'?'#3B82F6':t.tipo==='entrada'?'#22C55E':'#EF4444')+'">'+(t.tipo==='guardado'||t.tipo==='entrada'?'+':'-')+' R$ '+Math.abs(Number(t.valor)).toFixed(2)+'</b><br><button onclick="editar('+idx+')" style="width:auto;padding:4px 8px;font-size:12px;margin-top:6px;background:#3B82F6;color:#fff">Editar</button> <button onclick="excluir('+idx+')" style="width:auto;padding:4px 8px;font-size:12px;margin-top:6px;background:#EF4444;color:#fff">X</button></div></div>'}
   setHTML("lista",html);setText("totalFiltrado",qtd+" resultado(s) • Total: R$ "+totalFiltro.toFixed(2));
   atualizarGrafico();verificarAlerta();atualizarMeta();preverSaldo();
 }
@@ -333,8 +335,14 @@ function adicionarValor(index){
   let valor=parseFloat(prompt('Quanto quer guardar?'));if(!valor||valor<=0)return;
   meusCofrinhos[index].valor+=valor;
   let nome=meusCofrinhos[index].nome;let cat=nome;if(nome==='Cofrinho Geral')cat='Porquinho';if(nome==='Investimentos')cat='Investimento';
-  let hoje=new Date();let data=hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0")+"-"+String(hoje.getDate()).padStart(2,"0");
-  transacoes.push({desc:'Guardar em '+nome,valor:valor,categoria:cat,tipo:'saida',data:data});
+let dataDigitada = prompt('Qual a data? Pode digitar 05/11/2026 ou 2026-11-05. Vazio = hoje:');
+if(dataDigitada && dataDigitada.includes('/')){
+  let p = dataDigitada.split('/');
+  dataDigitada = p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
+}
+let hoje=new Date();
+let data = dataDigitada || hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0")+"-"+String(hoje.getDate()).padStart(2,"0");
+  transacoes.push({desc:'Guardar em '+nome,valor:valor,categoria:cat,tipo:'guardado',data:data});
   salvarERenderizar(true);salvar();atualizarGrafico();
 }
 function tirarValor(index){
@@ -342,7 +350,13 @@ function tirarValor(index){
   meusCofrinhos[index].valor-=valor;if(meusCofrinhos[index].valor<0)meusCofrinhos[index].valor=0;
   // CORRIGIDO: agora volta como entrada, não como saída negativa
   let nome=meusCofrinhos[index].nome;let cat=nome;if(nome==='Cofrinho Geral')cat='Porquinho';if(nome==='Investimentos')cat='Investimento';
-  let hoje=new Date();let data=hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0")+"-"+String(hoje.getDate()).padStart(2,"0");
+let dataDigitada = prompt('Qual a data? Pode digitar 05/11/2026 ou 2026-11-05. Vazio = hoje:');
+if(dataDigitada && dataDigitada.includes('/')){
+  let p = dataDigitada.split('/');
+  dataDigitada = p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
+}
+let hoje=new Date();
+let data = dataDigitada || hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0")+"-"+String(hoje.getDate()).padStart(2,"0");
   transacoes.push({desc:'Resgatar de '+nome,valor:valor,categoria:cat,tipo:'entrada',data:data});
   salvarERenderizar(true);salvar();atualizarGrafico();
 }
@@ -368,14 +382,33 @@ function atualizarResumoCofrinhos(){
   let invest = meusCofrinhos.find(c => c.nome === 'Investimentos');
   let porq = meusCofrinhos.find(c => c.nome === 'Cofrinho Geral');
 
-  let v1 = emerg ? Number(emerg.valor||0) : 0;
-  let v2 = invest ? Number(invest.valor||0) : 0;
-  let v3 = porq ? Number(porq.valor||0) : 0;
+  let v1 = emerg ? Number(emerg.valor)||0 : 0;
+  let v2 = invest ? Number(invest.valor)||0 : 0;
+  let v3 = porq ? Number(porq.valor)||0 : 0;
+
+  let s1 = 0, s2 = 0, s3 = 0;
+  transacoes.forEach(t=>{
+    let val = Number(t.valor)||0;
+    let d = String(t.desc||'');
+    let sinal = 0;
+    if(t.tipo==='guardado') sinal = 1;
+    if(d.startsWith('Resgatar de')) sinal = -1;
+    if(sinal===0) return;
+    if(d.includes('Fundo de Emergência')) s1 += sinal*val;
+    else if(d.includes('Investimentos')) s2 += sinal*val;
+    else if(d.includes('Porquinho') || d.includes('Cofrinho Geral')) s3 += sinal*val;
+  });
+
+  if(s1 > v1) v1 = s1;
+  if(s2 > v2) v2 = s2;
+  if(s3 > v3) v3 = s3;
+
+  let total = v1+v2+v3;
 
   setText("resumo-emergencia", "R$ " + v1.toFixed(2));
   setText("resumo-investimentos", "R$ " + v2.toFixed(2));
   setText("resumo-porquinho", "R$ " + v3.toFixed(2));
-  setText("resumo-total", "R$ " + (v1+v2+v3).toFixed(2));
+  setText("resumo-total", "R$ " + total.toFixed(2));
 }
 function salvarERenderizar(salvarNuvem=true){
   localStorage.setItem('meusCofrinhos',JSON.stringify(meusCofrinhos));
