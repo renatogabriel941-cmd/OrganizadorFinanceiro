@@ -95,11 +95,33 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#00D4FF;fo
       <div class="card"><small>Saídas</small><b id="saidas" style="color:#FF4D6D">R$ 0</b></div>
       <div class="card" style="border-color:#7C3AED"><small>💳 Fatura do Cartão</small><b id="fatura" style="color:#C084FC">R$ 0</b><div><small id="fatura-info" style="margin-top:4px">Este mês • 0 parcelas</small></div></div>
     </div>
+        <div class="box"><h3>Nova transação</h3><input id="desc" placeholder="Ex: iFood, Salário" oninput="autoCategorizar()"><input id="valor" type="number" placeholder="Valor - Ex: 85"><input id="dataLancamento" type="date"><select id="categoria"><option value="Salário">Salário</option>
+<option value="Freelancer">Freelancer</option><option value="Alimentação">Alimentação</option><option value="Lazer">Lazer</option><option value="Mercado">Mercado</option><option value="Transporte">Transporte</option><option value="Moradia">Moradia</option><option value="Saúde">Saúde</option><option value="Educação">Educação</option><option value="Investimento">Investimento</option><option value="Fundo de Emergência">Fundo de Emergência</option><option value="Porquinho">Porquinho</option><option value="Outros">Outros</option></select><select id="tipo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select>
+      <select id="forma-pag" onchange="mostrarParcelas()" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:8px">
+  <option value="pix">💳 Pix / Dinheiro</option>
+  <option value="debito">💳 Débito</option>
+  <option value="credito">💳 Crédito</option>
+</select>
+
+<div id="box-parcelas" style="display:none;margin-top:8px">
+  <label style="font-size:12px;color:#94A3B8">Quantas parcelas?</label>
+  <select id="parcelas" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:4px">
+    <option value="1">À vista</option>
+    <option value="2">2x</option>
+    <option value="3">3x</option>
+    <option value="4">4x</option>
+    <option value="5">5x</option>
+    <option value="6">6x</option>
+    <option value="10">10x</option>
+    <option value="12">12x</option>
+  </select>
+</div><button onclick="adicionar()">Adicionar</button></div>
         <div class="box"><h3>Contas Fixas</h3>
       <input id="fixa-nome" placeholder="Ex: Aluguel">
       <input id="fixa-valor" type="number" placeholder="Valor R$">
       <input id="fixa-dia" type="number" placeholder="Dia vencimento ex: 10" min="1" max="31">
       <button onclick="adicionarFixa()">+ Adicionar Conta Fixa</button>
+      <div id="resumoFixas" style="padding:10px;border-radius:10px;background:#1A1A1A;border:1px solid #333;margin-bottom:10px;font-weight:700"></div>
       <div id="lista-fixas"></div>
       <p id="total-fixas"></p>
     </div>
@@ -155,26 +177,7 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#00D4FF;fo
 <div id="detalheDia" style="margin-top:10px;font-size:13px;color:#94A3B8">Clica num dia pra ver o que tem nele.</div>
 </div>
 
-    <div class="box"><h3>Nova transação</h3><input id="desc" placeholder="Ex: iFood, Salário" oninput="autoCategorizar()"><input id="valor" type="number" placeholder="Valor - Ex: 85"><input id="dataLancamento" type="date"><select id="categoria"><option value="Alimentação">Alimentação</option><option value="Lazer">Lazer</option><option value="Mercado">Mercado</option><option value="Transporte">Transporte</option><option value="Moradia">Moradia</option><option value="Saúde">Saúde</option><option value="Educação">Educação</option><option value="Investimento">Investimento</option><option value="Fundo de Emergência">Fundo de Emergência</option><option value="Porquinho">Porquinho</option><option value="Outros">Outros</option></select><select id="tipo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select>
-      <select id="forma-pag" onchange="mostrarParcelas()" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:8px">
-  <option value="pix">💳 Pix / Dinheiro</option>
-  <option value="debito">💳 Débito</option>
-  <option value="credito">💳 Crédito</option>
-</select>
 
-<div id="box-parcelas" style="display:none;margin-top:8px">
-  <label style="font-size:12px;color:#94A3B8">Quantas parcelas?</label>
-  <select id="parcelas" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:4px">
-    <option value="1">À vista</option>
-    <option value="2">2x</option>
-    <option value="3">3x</option>
-    <option value="4">4x</option>
-    <option value="5">5x</option>
-    <option value="6">6x</option>
-    <option value="10">10x</option>
-    <option value="12">12x</option>
-  </select>
-</div><button onclick="adicionar()">Adicionar</button></div>
 
     <div class="box"><h3>Dicas Financeiras</h3><p id="dicaTexto">Clique para receber uma dica pra economizar.</p><button onclick="gerarDica()">Ver minha dica</button></div>
 
@@ -236,7 +239,9 @@ function normalizar(t){return (t||"").normalize("NFD").replace(/[\u0300-\u036f]/
 function gerarDica(){const d=["Tente guardar 10% do que você ganha antes de gastar.","Cozinhar 3x na semana pode economizar mais de R$ 300 por mês em iFood.","Revise suas assinaturas: cancele o que você não usou nos últimos 15 dias.","Use a regra 50-30-20: 50% contas, 30% lazer, 20% guardar.","Antes de comprar por impulso, espera 24h. 80% das vezes você desiste.","Anotar todo gasto, mesmo de R$ 2, faz você economizar até 20% no mês."];setText("dicaTexto",d[Math.floor(Math.random()*d.length)])}
 
 // CORRIGIDO: retorna exatamente igual ao <select>
-function detectarCategoria(texto){const t=normalizar(texto);if(t.includes("ifood")||t.includes("mcdonald")||t.includes("pizza")||t.includes("lanche")||t.includes("padaria")||t.includes("restaurante"))return "Alimentação";if(t.includes("mercado")||t.includes("supermercado"))return "Mercado";if(t.includes("uber")||t.includes("99")||t.includes("gasolina")||t.includes("onibus")||t.includes("metro"))return "Transporte";if(t.includes("aluguel")||t.includes("luz")||t.includes("agua")||t.includes("internet")||t.includes("condominio"))return "Moradia";if(t.includes("netflix")||t.includes("spotify")||t.includes("cinema")||t.includes("show")||t.includes("jogo"))return "Lazer";if(t.includes("farmacia")||t.includes("medico")||t.includes("dentista"))return "Saúde";if(t.includes("salario")||t.includes("pix")||t.includes("freela"))return "Investimento";return ""}
+function detectarCategoria(texto){const t=normalizar(texto);if(t.includes("ifood")||t.includes("mcdonald")||t.includes("pizza")||t.includes("lanche")||t.includes("padaria")||t.includes("restaurante"))return "Alimentação";if(t.includes("mercado")||t.includes("supermercado"))return "Mercado";if(t.includes("uber")||t.includes("99")||t.includes("gasolina")||t.includes("onibus")||t.includes("metro"))return "Transporte";if(t.includes("aluguel")||t.includes("luz")||t.includes("agua")||t.includes("internet")||t.includes("condominio"))return "Moradia";if(t.includes("netflix")||t.includes("spotify")||t.includes("cinema")||t.includes("show")||t.includes("jogo"))return "Lazer";if(t.includes("farmacia")||t.includes("medico")||t.includes("dentista"))return "Saúde";if(t.includes("salario"))return "Salário";
+if(t.includes("freela")||t.includes("freelancer"))return "Freelancer";
+if(t.includes("pix"))return "Outros";return ""}
 function autoCategorizar(){const d=el("desc"),c=el("categoria");if(!d||!c)return;const cat=detectarCategoria(d.value);if(cat)c.value=cat}
 function lerValorDeTexto(id){const e=el(id);if(!e)return 0;return parseFloat((e.textContent||"").replace(/[^0-9,.-]/g,"").replace(",","."))||0}
 function verificarAlerta(){const a=el("alerta");if(!a)return;const e=lerValorDeTexto("entradas"),s=lerValorDeTexto("saidas");if(e>0&&s>=e*0.8){a.style.display="block";a.textContent="Atenção! Você já gastou "+Math.round(s/e*100)+"% do que ganhou esse mês!"}else{a.style.display="none"}}
@@ -316,7 +321,7 @@ function abrirIA(){const b=el("boxIA");b.style.display=(b.style.display==='none'
 let meuGrafico=null;const CORES=["#00D4FF","#3B82F6","#F59E0B","#EF4444","#A855F7","#EC4899","#14B8A6","#F97316","#22C55E","#EAB308","#06B6D4","#F43F5E","#8B5CF6","#10B981","#F97316","#64748B"];
 // Cor fixa por categoria pra não ficar mudando
 function corCategoria(cat){
-  const mapa={"Alimentação":"#F59E0B","Lazer":"#EC4899","Mercado":"#22C55E","Transporte":"#3B82F6","Moradia":"#00D4FF","Saúde":"#EF4444","Educação":"#A855F7","Investimento":"#10B981","Fundo de Emergência":"#EAB308","Porquinho":"#F97316","Cartão de Crédito":"#8B5CF6","Outros":"#64748B"};
+  const mapa={"Salário":"#00D4FF","Freelancer":"#22C55E","Alimentação":"#F59E0B","Lazer":"#EC4899","Mercado":"#22C55E","Transporte":"#3B82F6","Moradia":"#00D4FF","Saúde":"#EF4444","Educação":"#A855F7","Investimento":"#10B981","Fundo de Emergência":"#EAB308","Porquinho":"#F97316","Cartão de Crédito":"#8B5CF6","Outros":"#64748B"};
   return mapa[cat] || CORES[cat.length % CORES.length];
 }
 function atualizarGrafico(){
@@ -462,6 +467,21 @@ function adicionarFixa(){
 function renderFixas(){
   let hoje = new Date();
   let mesAtual = (hoje.getMonth()+1) + '/' + hoje.getFullYear();
+    // RESUMO DO MÊS
+  const pendentes = fixas.filter(f => f.pagoMes !== mesAtual);
+  const totalPendente = pendentes.reduce((s,f)=>s+Number(f.valor||0),0);
+  const resumo = document.getElementById("resumoFixas");
+  if(resumo){
+    if(pendentes.length === 0){
+      resumo.innerHTML = `🎉 Tudo pago em ${mesAtual}! Nenhuma conta pendente.`;
+      resumo.style.borderColor = "#16A34A";
+      resumo.style.color = "#D1FAE5";
+    } else {
+      resumo.innerHTML = `⏳ ${pendentes.length} conta(s) pra pagar em ${mesAtual} - <span style="color:#FF4D6D">R$ ${totalPendente.toFixed(2)}</span>`;
+      resumo.style.borderColor = "#F59E0B";
+      resumo.style.color = "#fff";
+    }
+  }
   let html = ''; let total = 0;
   fixas.forEach(f=>{
     let pago = f.pagoMes === mesAtual;
