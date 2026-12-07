@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <link rel="stylesheet" href="CSS/style.css">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#000000">
@@ -15,7 +14,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="CSS/style.css">
 <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -58,87 +57,101 @@
     <p style="font-size:18px">Olá, <b id="nomeUsuario">Renato Gabriel</b> <span id="status" class="status offline">Conectando...</span></p>
     <button class="btn-sec" onclick="sair()" style="width:auto;padding:8px 14px">Sair</button>
 
-    <div class="cards" style="margin-top:14px">
-      <div class="card saldo"><small>SALDO ATUAL</small><b id="saldo">R$ 0</b></div>
-      <div class="card"><small>Entradas</small><b id="entradas" style="color:#00D4FF">R$ 0</b></div>
-      <div class="card"><small>Saídas</small><b id="saidas" style="color:#FF4D6D">R$ 0</b></div>
-      <div class="card" style="border-color:#7C3AED"><small>💳 Fatura do Cartão</small><b id="fatura" style="color:#C084FC">R$ 0</b><div><small id="fatura-info" style="margin-top:4px">Este mês • 0 parcelas</small></div></div>
+    <!-- ABAS -->
+    <div class="tabs">
+      <button class="tab-btn ativo" onclick="mostrarAba('inicio',this)">🏠 Início</button>
+      <button class="tab-btn" onclick="mostrarAba('transacoes',this)">💸 Transações</button>
+      <button class="tab-btn" onclick="mostrarAba('contas',this)">📌 Contas</button>
+      <button class="tab-btn" onclick="mostrarAba('cofrinhos',this)">🐷 Cofrinhos</button>
     </div>
 
-    <div class="box"><h3>Nova transação</h3><input id="desc" placeholder="Ex: iFood, Salário" oninput="autoCategorizar()"><input id="valor" type="number" placeholder="Valor - Ex: 85"><input id="dataLancamento" type="date"><select id="categoria"><option value="Salário">Salário</option><option value="Freelancer">Freelancer</option><option value="Alimentação">Alimentação</option><option value="Lazer">Lazer</option><option value="Mercado">Mercado</option><option value="Transporte">Transporte</option><option value="Moradia">Moradia</option><option value="Saúde">Saúde</option><option value="Educação">Educação</option><option value="Investimento">Investimento</option><option value="Fundo de Emergência">Fundo de Emergência</option><option value="Porquinho">Porquinho</option><option value="Outros">Outros</option></select><select id="tipo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select>
-      <select id="forma-pag" onchange="mostrarParcelas()" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:8px">
-  <option value="pix">💳 Pix / Dinheiro</option>
-  <option value="debito">💳 Débito</option>
-  <option value="credito">💳 Crédito</option>
-</select>
-<div id="box-parcelas" style="display:none;margin-top:8px">
-  <label style="font-size:12px;color:#94A3B8">Quantas parcelas?</label>
-  <select id="parcelas" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:4px">
-    <option value="1">À vista</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="10">10x</option><option value="12">12x</option>
-  </select>
-</div><button onclick="adicionar()">Adicionar</button></div>
-
-    <div class="box"><h3>Contas Fixas</h3>
-      <input id="fixa-nome" placeholder="Ex: Aluguel">
-      <input id="fixa-valor" type="number" placeholder="Valor R$">
-      <input id="fixa-dia" type="number" placeholder="Dia vencimento ex: 10" min="1" max="31">
-      <button onclick="adicionarFixa()">+ Adicionar Conta Fixa</button>
-      <div id="resumoFixas" style="padding:10px;border-radius:10px;background:#1A1A1A;border:1px solid #333;margin-bottom:10px;font-weight:700"></div>
-      <div id="lista-fixas"></div>
-      <p id="total-fixas"></p>
-    </div>
-
-    <div class="box" style="margin-top:14px;padding:14px">
-      <div style="font-size:14px;font-weight:800;margin-bottom:10px">🐷 Resumo Cofrinhos</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
-        <div style="background:#1A1A1A;padding:12px;border-radius:12px;border:1px solid #222"><div style="font-size:20px">🚨</div><div style="font-size:11px;color:#94A3B8;margin:4px 0">Reserva Emergência</div><b id="resumo-emergencia" style="color:#00D4FF;font-size:15px">R$ 0</b></div>
-        <div style="background:#1A1A1A;padding:12px;border-radius:12px;border:1px solid #222"><div style="font-size:20px">📈</div><div style="font-size:11px;color:#94A3B8;margin:4px 0">Investimentos</div><b id="resumo-investimentos" style="color:#00D4FF;font-size:15px">R$ 0</b></div>
-        <div style="background:#1A1A1A;padding:12px;border-radius:12px;border:1px solid #222"><div style="font-size:20px">🐷</div><div style="font-size:11px;color:#94A3B8;margin:4px 0">Porquinho Geral</div><b id="resumo-porquinho" style="color:#00D4FF;font-size:15px">R$ 0</b></div>
+    <!-- ABA INICIO -->
+    <div id="aba-inicio" class="aba ativa">
+      <div class="cards" style="margin-top:14px">
+        <div class="card saldo"><small>SALDO ATUAL</small><b id="saldo">R$ 0</b></div>
+        <div class="card"><small>Entradas</small><b id="entradas" style="color:#00D4FF">R$ 0</b></div>
+        <div class="card"><small>Saídas</small><b id="saidas" style="color:#FF4D6D">R$ 0</b></div>
+        <div class="card" style="border-color:#7C3AED"><small>💳 Fatura do Cartão</small><b id="fatura" style="color:#C084FC">R$ 0</b><div><small id="fatura-info" style="margin-top:4px">Este mês • 0 parcelas</small></div></div>
       </div>
-      <div style="text-align:center;margin-top:10px;font-size:13px;color:#94A3B8">Total guardado: <b id="resumo-total" style="color:#fff">R$ 0</b></div>
+      <div id="alerta" style="display:none;background:#FFF3CD;border:1px solid #FFC107;padding:12px;border-radius:10px;margin:10px 0;font-weight:bold;color:#856404"></div>
+      <div id="previsao" style="display:none;background:#E8F5E9;border:1px solid #4CAF50;padding:12px;border-radius:10px;margin:10px 0;font-weight:bold;color:#2E7D32"></div>
+      <div class="box"><h3>Gastos por categoria</h3><div style="max-width:280px;margin:0 auto"><canvas id="grafico"></canvas></div><div id="legenda" class="legenda"></div><p id="semDados" style="color:#94A3B8;display:none">Adicione uma saída pra ver o gráfico.</p></div>
+      <div class="box"><h3>Meta do mês</h3><p style="font-size:13px;color:#94A3B8">Quanto você quer gastar no máximo esse mês?</p><input id="inputMeta" type="number" placeholder="Ex: 2000" style="width:120px"><button onclick="salvarMeta()">Salvar meta</button><p id="textoMeta" style="margin-top:8px"></p><div style="background:#333;height:14px;border-radius:10px;overflow:hidden"><div id="barraMeta" style="height:100%;width:0%;background:#00D4FF;transition:.5s"></div></div><p id="alertaMeta" style="font-weight:700;margin-top:6px"></p></div>
+      <div class="box"><h3>Dicas Financeiras</h3><p id="dicaTexto">Clique para receber uma dica pra economizar.</p><button onclick="gerarDica()">Ver minha dica</button></div>
     </div>
 
-    <div style="margin-top:20px">
-      <div style="font-size:18px;font-weight:800;margin-bottom:10px">Meus Cofrinhos</div>
-      <div class="box">
-        <input id="nome-cofrinho" placeholder="Nome do cofrinho ex: Viagem, Moto">
-        <input id="meta-cofrinho" type="number" placeholder="Meta ex: 1000">
-        <input id="emoji-cofrinho" placeholder="Emoji ex: 🏍️ ✈️ 💰">
-        <button onclick="criarCofrinho()">+ Criar Cofrinho</button>
+    <!-- ABA TRANSACOES -->
+    <div id="aba-transacoes" class="aba">
+      <div class="box"><h3>Nova transação</h3><input id="desc" placeholder="Ex: iFood, Salário" oninput="autoCategorizar()"><input id="valor" type="number" placeholder="Valor - Ex: 85"><input id="dataLancamento" type="date"><select id="categoria"><option value="Salário">Salário</option><option value="Freelancer">Freelancer</option><option value="Alimentação">Alimentação</option><option value="Lazer">Lazer</option><option value="Mercado">Mercado</option><option value="Transporte">Transporte</option><option value="Moradia">Moradia</option><option value="Saúde">Saúde</option><option value="Educação">Educação</option><option value="Investimento">Investimento</option><option value="Fundo de Emergência">Fundo de Emergência</option><option value="Porquinho">Porquinho</option><option value="Outros">Outros</option></select><select id="tipo"><option value="saida">Saída</option><option value="entrada">Entrada</option></select>
+        <select id="forma-pag" onchange="mostrarParcelas()" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:8px">
+          <option value="pix">💳 Pix / Dinheiro</option>
+          <option value="debito">💳 Débito</option>
+          <option value="credito">💳 Crédito</option>
+        </select>
+        <div id="box-parcelas" style="display:none;margin-top:8px">
+          <label style="font-size:12px;color:#94A3B8">Quantas parcelas?</label>
+          <select id="parcelas" style="width:100%;padding:12px;border-radius:10px;background:#1A1A1A;color:#fff;border:1px solid #333;margin-top:4px">
+            <option value="1">À vista</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option><option value="6">6x</option><option value="10">10x</option><option value="12">12x</option>
+          </select>
+        </div><button onclick="adicionar()">Adicionar</button></div>
+      <div class="box"><h3>Extrato</h3>
+        <input id="busca" placeholder="Buscar por descrição ou categoria..." oninput="render()">
+        <div style="display:flex;gap:8px;margin:6px 0">
+          <select id="filtroMes" onchange="render()" style="flex:1"><option value="todos">Todos os meses</option><option value="2026-11">Novembro 2026</option><option value="2026-12">Dezembro 2026</option><option value="2027-01">Janeiro 2027</option></select>
+          <select id="filtroTipo" onchange="render()" style="flex:1"><option value="todos">Todos</option><option value="entrada">Entradas</option><option value="saida">Saídas</option><option value="guardado">Guardados</option></select>
+        </div>
+        <p id="totalFiltrado" style="font-size:13px;color:#94A3B8"></p>
+        <div id="lista"></div>
+        <button class="btn-sec" onclick="exportarCSV()">Exportar extrato pra Excel (CSV)</button>
+        <input type="file" id="arquivoCSV" accept=".csv" style="display:none" onchange="importarCSV(event)">
+        <button class="btn-sec" onclick="document.getElementById('arquivoCSV').click()">Importar extrato (CSV)</button>
       </div>
-      <div id="lista-cofrinhos"></div>
+      <button class="btn-danger" onclick="limpar()">Apagar tudo</button>
     </div>
 
-    <div id="alerta" style="display:none;background:#FFF3CD;border:1px solid #FFC107;padding:12px;border-radius:10px;margin:10px 0;font-weight:bold;color:#856404"></div>
-    <div id="previsao" style="display:none;background:#E8F5E9;border:1px solid #4CAF50;padding:12px;border-radius:10px;margin:10px 0;font-weight:bold;color:#2E7D32"></div>
-
-    <div class="box"><h3>Gastos por categoria</h3><div style="max-width:280px;margin:0 auto"><canvas id="grafico"></canvas></div><div id="legenda" class="legenda"></div><p id="semDados" style="color:#94A3B8;display:none">Adicione uma saída pra ver o gráfico.</p></div>
-
-    <div class="box"><h3>Meta do mês</h3><p style="font-size:13px;color:#94A3B8">Quanto você quer gastar no máximo esse mês?</p><input id="inputMeta" type="number" placeholder="Ex: 2000" style="width:120px"><button onclick="salvarMeta()">Salvar meta</button><p id="textoMeta" style="margin-top:8px"></p><div style="background:#333;height:14px;border-radius:10px;overflow:hidden"><div id="barraMeta" style="height:100%;width:0%;background:#00D4FF;transition:.5s"></div></div><p id="alertaMeta" style="font-weight:700;margin-top:6px"></p></div>
-
-    <div class="box"><h3>📅 Calendário</h3>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <button onclick="mudarMes(-1)" style="width:40px">◀</button><b id="tituloCalendario"></b><button onclick="mudarMes(1)" style="width:40px">▶</button>
+    <!-- ABA CONTAS -->
+    <div id="aba-contas" class="aba">
+      <div class="box"><h3>Contas Fixas</h3>
+        <input id="fixa-nome" placeholder="Ex: Aluguel">
+        <input id="fixa-valor" type="number" placeholder="Valor R$">
+        <input id="fixa-dia" type="number" placeholder="Dia vencimento ex: 10" min="1" max="31">
+        <button onclick="adicionarFixa()">+ Adicionar Conta Fixa</button>
+        <div id="resumoFixas" style="padding:10px;border-radius:10px;background:#1A1A1A;border:1px solid #333;margin-bottom:10px;font-weight:700"></div>
+        <div id="lista-fixas"></div>
+        <p id="total-fixas"></p>
       </div>
-      <div id="calendario" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px"></div>
-      <div id="detalheDia" style="margin-top:10px;font-size:13px;color:#94A3B8">Clica num dia pra ver o que tem nele.</div>
-    </div>
-
-    <div class="box"><h3>Dicas Financeiras</h3><p id="dicaTexto">Clique para receber uma dica pra economizar.</p><button onclick="gerarDica()">Ver minha dica</button></div>
-
-    <div class="box"><h3>Extrato</h3>
-      <input id="busca" placeholder="Buscar por descrição ou categoria..." oninput="render()">
-      <div style="display:flex;gap:8px;margin:6px 0">
-        <select id="filtroMes" onchange="render()" style="flex:1"><option value="todos">Todos os meses</option><option value="2026-11">Novembro 2026</option><option value="2026-12">Dezembro 2026</option><option value="2027-01">Janeiro 2027</option></select>
-        <select id="filtroTipo" onchange="render()" style="flex:1"><option value="todos">Todos</option><option value="entrada">Entradas</option><option value="saida">Saídas</option><option value="guardado">Guardados</option></select>
+      <div class="box"><h3>📅 Calendário</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <button onclick="mudarMes(-1)" style="width:40px">◀</button><b id="tituloCalendario"></b><button onclick="mudarMes(1)" style="width:40px">▶</button>
+        </div>
+        <div id="calendario" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:13px"></div>
+        <div id="detalheDia" style="margin-top:10px;font-size:13px;color:#94A3B8">Clica num dia pra ver o que tem nele.</div>
       </div>
-      <p id="totalFiltrado" style="font-size:13px;color:#94A3B8"></p>
-      <div id="lista"></div>
-      <button class="btn-sec" onclick="exportarCSV()">Exportar extrato pra Excel (CSV)</button>
-      <input type="file" id="arquivoCSV" accept=".csv" style="display:none" onchange="importarCSV(event)">
-      <button class="btn-sec" onclick="document.getElementById('arquivoCSV').click()">Importar extrato (CSV)</button>
     </div>
-    <button class="btn-danger" onclick="limpar()">Apagar tudo</button>
+
+    <!-- ABA COFRINHOS -->
+    <div id="aba-cofrinhos" class="aba">
+      <div class="box" style="margin-top:14px;padding:14px">
+        <div style="font-size:14px;font-weight:800;margin-bottom:10px">🐷 Resumo Cofrinhos</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;text-align:center">
+          <div style="background:#1A1A1A;padding:12px;border-radius:12px;border:1px solid #222"><div style="font-size:20px">🚨</div><div style="font-size:11px;color:#94A3B8;margin:4px 0">Reserva Emergência</div><b id="resumo-emergencia" style="color:#00D4FF;font-size:15px">R$ 0</b></div>
+          <div style="background:#1A1A1A;padding:12px;border-radius:12px;border:1px solid #222"><div style="font-size:20px">📈</div><div style="font-size:11px;color:#94A3B8;margin:4px 0">Investimentos</div><b id="resumo-investimentos" style="color:#00D4FF;font-size:15px">R$ 0</b></div>
+          <div style="background:#1A1A1A;padding:12px;border-radius:12px;border:1px solid #222"><div style="font-size:20px">🐷</div><div style="font-size:11px;color:#94A3B8;margin:4px 0">Porquinho Geral</div><b id="resumo-porquinho" style="color:#00D4FF;font-size:15px">R$ 0</b></div>
+        </div>
+        <div style="text-align:center;margin-top:10px;font-size:13px;color:#94A3B8">Total guardado: <b id="resumo-total" style="color:#fff">R$ 0</b></div>
+      </div>
+      <div style="margin-top:20px">
+        <div style="font-size:18px;font-weight:800;margin-bottom:10px">Meus Cofrinhos</div>
+        <div class="box">
+          <input id="nome-cofrinho" placeholder="Nome do cofrinho ex: Viagem, Moto">
+          <input id="meta-cofrinho" type="number" placeholder="Meta ex: 1000">
+          <input id="emoji-cofrinho" placeholder="Emoji ex: 🏍️ ✈️ 💰">
+          <button onclick="criarCofrinho()">+ Criar Cofrinho</button>
+        </div>
+        <div id="lista-cofrinhos"></div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -157,6 +170,13 @@ async function instalarApp(){if(promptInstalar){promptInstalar.prompt();await pr
 function mostrarLogin(){document.getElementById('telaBoasVindas').style.display='none';if(uidAtual){mostrarApp()}else{document.getElementById('telaLogin').style.display='block'}}
 function mostrarApp(){document.getElementById('telaBoasVindas').style.display='none';document.getElementById('telaLogin').style.display='none';document.getElementById('telaApp').style.display='block';document.getElementById('btnIA').style.display='block'}
 function esqueciSenha(){let e=prompt("Digite seu e-mail pra recuperar:");if(e){firebase.auth().sendPasswordResetEmail(e).then(()=>alert("Link enviado!")).catch(()=>alert("E-mail não encontrado"))}}
+function mostrarAba(id, btn){
+  document.querySelectorAll('.aba').forEach(a => a.classList.remove('ativa'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
+  document.getElementById('aba-'+id).classList.add('ativa');
+  if(btn) btn.classList.add('ativo');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
 
 // COLA SUA CHAVE NOVA DO GROQ AQUI
 const GROQ_KEY = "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";
@@ -181,13 +201,11 @@ function setText(id,t){const e=el(id);if(e)e.innerText=t}
 function setHTML(id,h){const e=el(id);if(e)e.innerHTML=h}
 function normalizar(t){return (t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()}
 function gerarDica(){const d=["Tente guardar 10% do que você ganha antes de gastar.","Cozinhar 3x na semana pode economizar mais de R$ 300 por mês em iFood.","Revise suas assinaturas: cancele o que você não usou nos últimos 15 dias.","Use a regra 50-30-20: 50% contas, 30% lazer, 20% guardar.","Antes de comprar por impulso, espera 24h. 80% das vezes você desiste.","Anotar todo gasto, mesmo de R$ 2, faz você economizar até 20% no mês."];setText("dicaTexto",d[Math.floor(Math.random()*d.length)])}
-
 function detectarCategoria(texto){const t=normalizar(texto);if(t.includes("salario"))return "Salário";if(t.includes("freela")||t.includes("freelancer"))return "Freelancer";if(t.includes("ifood")||t.includes("mcdonald")||t.includes("pizza")||t.includes("lanche")||t.includes("padaria")||t.includes("restaurante"))return "Alimentação";if(t.includes("mercado")||t.includes("supermercado"))return "Mercado";if(t.includes("uber")||t.includes("99")||t.includes("gasolina")||t.includes("onibus")||t.includes("metro"))return "Transporte";if(t.includes("aluguel")||t.includes("luz")||t.includes("agua")||t.includes("internet")||t.includes("condominio"))return "Moradia";if(t.includes("netflix")||t.includes("spotify")||t.includes("cinema")||t.includes("show")||t.includes("jogo"))return "Lazer";if(t.includes("farmacia")||t.includes("medico")||t.includes("dentista"))return "Saúde";return ""}
 function autoCategorizar(){const d=el("desc"),c=el("categoria");if(!d||!c)return;const cat=detectarCategoria(d.value);if(cat)c.value=cat}
 function lerValorDeTexto(id){const e=el(id);if(!e)return 0;return parseFloat((e.textContent||"").replace(/[^0-9,.-]/g,"").replace(",","."))||0}
 function verificarAlerta(){const a=el("alerta");if(!a)return;const e=lerValorDeTexto("entradas"),s=lerValorDeTexto("saidas");if(e>0&&s>=e*0.8){a.style.display="block";a.textContent="Atenção! Você já gastou "+Math.round(s/e*100)+"% do que ganhou esse mês!"}else{a.style.display="none"}}
 function preverSaldo(){const p=el("previsao");if(!p)return;const e=lerValorDeTexto("entradas"),s=lerValorDeTexto("saidas");const hoje=new Date();const dia=hoje.getDate();const dias=new Date(hoje.getFullYear(),hoje.getMonth()+1,0).getDate();if(s<=0){p.style.display="none";return}const media=s/dia;const previsto=media*dias;p.style.display="block";p.textContent="Previsão: Nesse ritmo, você vai gastar R$ "+previsto.toFixed(2)+" até o fim do mês e terminar com R$ "+(e-previsto).toFixed(2)+" de saldo."}
-
 auth.onAuthStateChanged((user)=>{
   if(user){
     uidAtual=user.uid;
@@ -237,7 +255,6 @@ function excluir(i){let t=transacoes[i];if(!confirm("Excluir "+t.desc+"?"))retur
 function editar(i){let t=transacoes[i];el("desc").value=t.desc;el("valor").value=t.valor;el("categoria").value=t.categoria;el("tipo").value=t.tipo;transacoes.splice(i,1);salvar();window.scrollTo({top:0,behavior:"smooth"});alert("Agora edite e salve de novo!")}
 function exportarCSV(){let busca=normalizar(el("busca")?.value||"");let mes=el("filtroMes")?.value||"todos";let tipo=el("filtroTipo")?.value||"todos";let linhas=[["Descricao","Valor","Categoria","Tipo","Data"]];for(let t of transacoes){if(tipo!=="todos"&&t.tipo!==tipo)continue;if(busca&&!normalizar(t.desc).includes(busca)&&!normalizar(t.categoria).includes(busca))continue;if(mes!=="todos"&&!(t.data||"").startsWith(mes))continue;linhas.push([t.desc,Number(t.valor).toFixed(2),t.categoria,t.tipo,t.data||""])}if(linhas.length===1){alert("Nada pra exportar!");return}let csv="\uFEFF"+linhas.map(l=>l.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(";")).join("\n");let blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="extrato-financeiro.csv";a.click()}
 function importarCSV(event){let arquivo=event.target.files[0];if(!arquivo)return;let leitor=new FileReader();leitor.onload=function(e){let texto=e.target.result.replace(/^\uFEFF/,"");let linhas=texto.split("\n").filter(l=>l.trim()!=="");let novas=[];for(let i=1;i<linhas.length;i++){let partes=linhas[i].match(/(".*?"|[^";]+)(?=\s*;|\s*$)/g)||[];let limpar=(s)=>(s||"").replace(/^"|"$/g,"").replace(/""/g,'"').trim();let desc=limpar(partes[0]);let valor=parseFloat(limpar(partes[1]).replace(",","."));let categoria=limpar(partes[2])||"Outros";let tipo=limpar(partes[3])||"saida";let data=limpar(partes[4]);if(desc&&valor)novas.push({desc,valor,categoria,tipo,data})}if(novas.length===0){alert("Nenhuma transação válida!");return}if(confirm("Importar "+novas.length+" transações?")){transacoes=transacoes.concat(novas);salvar();alert("Importado! "+novas.length+" adicionadas.")}event.target.value=""};leitor.readAsText(arquivo,"utf-8")}
-
 async function perguntar(){
   const input=el("pergunta");const chat=el("chat");if(!input||!chat)return;
   const pergunta=input.value.trim();if(!pergunta)return;
@@ -258,7 +275,6 @@ async function perguntar(){
   chat.innerHTML+='<div class="msg msg-ia">'+textoFinal.replace(/</g,"&lt;")+'</div>';chat.scrollTop=chat.scrollHeight;
 }
 function abrirIA(){const b=el("boxIA");b.style.display=(b.style.display==='none'||b.style.display==='')?'block':'none'}
-
 let meuGrafico=null;const CORES=["#00D4FF","#3B82F6","#F59E0B","#EF4444","#A855F7","#EC4899","#14B8A6","#F97316","#22C55E","#EAB308","#06B6D4","#F43F5E","#8B5CF6","#10B981","#F97316","#64748B"];
 function corCategoria(cat){
   const mapa={"Salário":"#00D4FF","Freelancer":"#22C55E","Alimentação":"#F59E0B","Lazer":"#EC4899","Mercado":"#22C55E","Transporte":"#3B82F6","Moradia":"#00D4FF","Saúde":"#EF4444","Educação":"#A855F7","Investimento":"#10B981","Fundo de Emergência":"#EAB308","Porquinho":"#F97316","Cartão de Crédito":"#8B5CF6","Outros":"#64748B"};

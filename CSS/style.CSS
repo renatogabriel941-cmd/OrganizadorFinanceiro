@@ -29,3 +29,8 @@ button{width:100%;padding:14px;border:0;border-radius:12px;background:#00D4FF;fo
 #btnIA{position:fixed;bottom:20px;right:20px;width:60px;height:60px;border-radius:50%;font-size:28px;border:none;cursor:pointer;background:#00D4FF;color:#000;box-shadow:0 0 20px rgba(0,212,255,.4);z-index:999}
 #boxIA{position:fixed;bottom:90px;right:20px;width:300px;max-width:calc(100vw - 40px);z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,.4);background:#111!important}
 @media(max-width:700px){.container{padding:0 12px}.cards{grid-template-columns:1fr 1fr}h1{font-size:26px!important}}
+.tabs{display:flex;gap:8px;margin:14px 0;position:sticky;top:0;background:#000;padding:10px 0;z-index:10}
+.tab-btn{flex:1;padding:12px 6px;border-radius:12px;background:#1A1A1A;color:#94A3B8;border:1px solid #222;font-weight:800;cursor:pointer;font-size:13px}
+.tab-btn.ativo{background:#00D4FF;color:#000;border-color:#00D4FF}
+.aba{display:none}
+.aba.ativa{display:block}
